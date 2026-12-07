@@ -324,6 +324,7 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.7}
 }
 
 /* ===== 背景音乐开关 ===== */
+.img-preload{position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .bgm-btn{
   position:fixed; right:24px; bottom:24px; z-index:62;
   width:54px; height:54px; display:grid; place-items:center; padding:0;
@@ -827,6 +828,16 @@ async function loadRemoteContent() {
   const { data, error } = await sb.from(CFG.CONTENT_TABLE).select("value").eq("key", CFG.CONTENT_KEY).maybeSingle();
   if (!error && data && data.value) {
     SITE = deepMerge(clone(DEFAULT_SITE), data.value);
+    // 角色立绘以站点内置资源为准，避免旧数据里的路径把图挂掉
+    const defList = DEFAULT_SITE.chars.list;
+    if (SITE.chars && Array.isArray(SITE.chars.list)) {
+      SITE.chars.list.forEach((c, i) => {
+        const d = defList[i];
+        if (!d) return;
+        c.img = d.locked ? "" : d.img;
+        c.locked = d.locked;
+      });
+    }
     renderAll();
   }
 }
@@ -1288,6 +1299,9 @@ window.addEventListener("load", function () {
 });
 </script>
 <audio id="bgm" src="Ending_P4.mp3" loop preload="metadata"></audio>
+<div class="img-preload" aria-hidden="true">
+  <img src="char1.webp" alt=""><img src="char2.webp" alt="">
+</div>
 <button class="bgm-btn" id="bgmBtn" type="button" aria-label="背景音乐开关" title="背景音乐">
   <svg class="bgm-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
     <path d="M9 17.5V5.5l10-2v12"/>

@@ -320,7 +320,31 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.7}
   .dl{padding:38px 24px}
   .panel{padding:32px 22px}
   .hero-title{letter-spacing:.06em}
+  .bgm-btn{width:46px;height:46px;right:16px;bottom:16px}
 }
+
+/* ===== 背景音乐开关 ===== */
+.bgm-btn{
+  position:fixed; right:24px; bottom:24px; z-index:62;
+  width:54px; height:54px; display:grid; place-items:center; padding:0;
+  background:rgba(10,8,22,.78); border:1px solid rgba(140,120,255,.34);
+  color:#9d8cff; cursor:pointer; backdrop-filter:blur(10px);
+  box-shadow:0 8px 28px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.03);
+  transition:border-color .25s, color .25s, box-shadow .25s, transform .25s;
+}
+.bgm-btn:hover{ color:#c3b6ff; border-color:rgba(160,140,255,.7); transform:translateY(-2px); }
+.bgm-btn.on{
+  color:#8fe7ff; border-color:rgba(123,224,255,.55);
+  box-shadow:0 8px 28px rgba(0,0,0,.5), 0 0 22px rgba(123,224,255,.22);
+}
+.bgm-ico{
+  display:block; color:currentColor;
+  animation:none;
+}
+.bgm-btn.on .bgm-ico{ animation:bgmPulse 1.5s ease-in-out infinite; }
+.bgm-btn .bgm-off{ position:absolute; width:30px; height:2px; background:rgba(157,140,255,.85); transform:rotate(-38deg); transition:opacity .2s; }
+.bgm-btn.on .bgm-off{ opacity:0; }
+@keyframes bgmPulse{ 0%,100%{opacity:.75;transform:scale(1)} 50%{opacity:1;transform:scale(1.14)} }
 </style>
 </head>
 <body>
@@ -1247,6 +1271,30 @@ function boot() {
 }
 
 boot();
+
+/* ===== 背景音乐：默认静音，点一下开始 ===== */
+window.addEventListener("load", function () {
+  const au = document.querySelector("#bgm");
+  const btn = document.querySelector("#bgmBtn");
+  if (!au || !btn) return;
+  au.volume = 0.5;
+  const sync = () => btn.classList.toggle("on", !au.paused);
+  btn.addEventListener("click", () => {
+    if (au.paused) { au.play().then(sync).catch(() => {}); }
+    else { au.pause(); sync(); }
+  });
+  au.addEventListener("play", sync);
+  au.addEventListener("pause", sync);
+});
 </script>
+<audio id="bgm" src="Ending_P4.mp3" loop preload="metadata"></audio>
+<button class="bgm-btn" id="bgmBtn" type="button" aria-label="背景音乐开关" title="背景音乐">
+  <svg class="bgm-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <path d="M9 17.5V5.5l10-2v12"/>
+    <circle cx="6.4" cy="17.6" r="2.6"/>
+    <circle cx="16.4" cy="15.6" r="2.6"/>
+  </svg>
+  <span class="bgm-off"></span>
+</button>
 </body>
 </html>
